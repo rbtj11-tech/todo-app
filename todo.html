@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>할 일 목록</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f0f2f8;
+  --surface: #ffffff;
+  --surface2: #f7f8fc;
+  --surface3: #eef0f8;
+  --border: rgba(0,0,0,0.07);
+  --text: #1c1e2e;
+  --text-sub: #52546e;
+  --text-muted: #a0a3bb;
+  --accent: #5b6ef5;
+  --accent-soft: rgba(91,110,245,0.10);
+  --accent-hover: #4455e8;
+  --success: #22c98e;
+  --warning: #f5a623;
+  --danger: #f0506e;
+  --danger-soft: rgba(240,80,110,0.10);
+  --overdue: #f0506e;
+  --overdue-soft: rgba(240,80,110,0.08);
+  --today: #f5a623;
+  --today-soft: rgba(245,166,35,0.10);
+  --soon: #5b6ef5;
+  --soon-soft: rgba(91,110,245,0.08);
+  --shadow-sm: 0 1px 3px rgba(28,30,46,0.06), 0 4px 16px rgba(28,30,46,0.06);
+  --shadow-md: 0 2px 8px rgba(28,30,46,0.08), 0 8px 32px rgba(28,30,46,0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1017;
+    --surface: #1a1c27;
+    --surface2: #1f2130;
+    --surface3: #252838;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8eaf8;
+    --text-sub: #8890b8;
+    --text-muted: #44485e;
+    --accent: #7b8fff;
+    --accent-soft: rgba(123,143,255,0.12);
+    --accent-hover: #6678ff;
+    --success: #2dd4a0;
+    --warning: #fbbf5a;
+    --danger: #ff6b85;
+    --danger-soft: rgba(255,107,133,0.10);
+    --overdue: #ff6b85;
+    --overdue-soft: rgba(255,107,133,0.08);
+    --today: #fbbf5a;
+    --today-soft: rgba(251,191,90,0.10);
+    --soon: #7b8fff;
+    --soon-soft: rgba(123,143,255,0.08);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.3);
+  }
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 52px 16px 80px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  width: 100%;
+  max-width: 540px;
+}
+
+/* ── Header ── */
+.header {
+  margin-bottom: 28px;
+}
+
+.header-top {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  background: linear-gradient(135deg, var(--accent) 0%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-date {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.progress-bar-wrap {
+  height: 4px;
+  background: var(--surface3);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #a78bfa);
+  border-radius: 99px;
+  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Input card ── */
+.input-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.input-row input[type="text"] {
+  flex: 1;
+  padding: 11px 14px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.input-row input[type="text"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--surface);
+}
+
+.input-row input::placeholder { color: var(--text-muted); }
+
+.input-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+input[type="date"] {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-family: inherit;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  min-width: 0;
+}
+
+input[type="date"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.4;
+  cursor: pointer;
+  filter: var(--date-icon-filter, none);
+}
+
+@media (prefers-color-scheme: dark) {
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.5; }
+}
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 18px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: inherit;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(91,110,245,0.30);
+}
+
+.btn-add:hover { background: var(--accent-hover); box-shadow: 0 4px 16px rgba(91,110,245,0.40); }
+.btn-add:active { transform: scale(0.97); }
+
+/* ── Main card ── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+/* ── Filter bar ── */
+.filter-bar {
+  display: flex;
+  padding: 6px;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+.filter-btn {
+  flex: 1;
+  padding: 8px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.filter-btn:hover { background: var(--surface3); color: var(--text-sub); }
+
+.filter-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Todo list ── */
+.todo-list { list-style: none; }
+
+.todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+  position: relative;
+}
+
+.todo-item:last-child { border-bottom: none; }
+.todo-item:hover { background: var(--surface2); }
+
+/* left accent bar */
+.todo-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.todo-item.overdue::before  { background: var(--overdue); }
+.todo-item.due-today::before { background: var(--today); }
+.todo-item.due-soon::before  { background: var(--soon); }
+
+/* Checkbox */
+.todo-check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  position: relative;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  background: var(--surface2);
+}
+
+.todo-check:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.todo-check:checked {
+  background: var(--success);
+  border-color: var(--success);
+  box-shadow: none;
+}
+
+.todo-check:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+/* Text block */
+.todo-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-text {
+  font-size: 0.93rem;
+  line-height: 1.45;
+  word-break: break-word;
+  color: var(--text);
+  transition: color 0.15s;
+}
+
+.todo-item.done .todo-text {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+}
+
+.due-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.due-badge.overdue  { background: var(--overdue-soft); color: var(--overdue); }
+.due-badge.due-today { background: var(--today-soft);  color: var(--today); }
+.due-badge.due-soon  { background: var(--soon-soft);   color: var(--soon); }
+.due-badge.normal    { background: var(--surface3);    color: var(--text-muted); }
+.due-badge.done-date { background: var(--surface3);    color: var(--text-muted); }
+
+/* Delete button */
+.btn-delete {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  opacity: 0;
+  transition: color 0.15s, opacity 0.15s, background 0.15s;
+  margin-top: 1px;
+}
+
+.todo-item:hover .btn-delete { opacity: 1; }
+.btn-delete:hover { color: var(--danger); background: var(--danger-soft); }
+
+/* ── Empty state ── */
+.empty {
+  padding: 52px 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-icon { font-size: 2.2rem; margin-bottom: 12px; }
+.empty-text { font-size: 0.88rem; line-height: 1.6; }
+
+/* ── Footer ── */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+.count-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.count-label strong {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.btn-clear {
+  background: none;
+  border: none;
+  font-family: inherit;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 7px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.btn-clear:hover { color: var(--danger); background: var(--danger-soft); }
+.btn-clear:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+
+/* ── Animations ── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.todo-item { animation: slideIn 0.2s ease; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-top">
+      <h1>할 일 목록</h1>
+      <span class="header-date" id="headerDate"></span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="input-card">
+    <div class="input-row">
+      <input type="text" id="newTodo" placeholder="새 할 일을 입력하세요…" maxlength="200" autocomplete="off">
+      <button class="btn-add" onclick="addTodo()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        추가
+      </button>
+    </div>
+    <div class="input-meta">
+      <span class="date-label">마감일</span>
+      <input type="date" id="newDue">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all"       onclick="setFilter('all')">전체</button>
+      <button class="filter-btn"        data-filter="active"    onclick="setFilter('active')">진행 중</button>
+      <button class="filter-btn"        data-filter="completed" onclick="setFilter('completed')">완료</button>
+    </div>
+
+    <ul class="todo-list" id="todoList"></ul>
+
+    <div class="footer">
+      <span class="count-label" id="countLabel"></span>
+      <button class="btn-clear" id="clearBtn" onclick="clearCompleted()">완료 항목 삭제</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let todos = JSON.parse(localStorage.getItem('todos_v2') || '[]');
+  let filter = 'all';
+
+  /* ── Persistence ── */
+  function save() {
+    localStorage.setItem('todos_v2', JSON.stringify(todos));
+  }
+
+  /* ── Date helpers ── */
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function dueSatus(due) {
+    if (!due) return null;
+    const today = todayStr();
+    if (due < today) return 'overdue';
+    if (due === today) return 'due-today';
+    const diff = (new Date(due) - new Date(today)) / 86400000;
+    if (diff <= 3) return 'due-soon';
+    return 'normal';
+  }
+
+  function formatDue(due) {
+    if (!due) return '';
+    const [y, m, d] = due.split('-');
+    const today = todayStr();
+    const status = dueSatus(due);
+    let label = '';
+    if (status === 'overdue')   label = `⚠ ${y}.${m}.${d} 마감 초과`;
+    else if (status === 'due-today') label = `🔔 오늘 마감`;
+    else if (status === 'due-soon')  label = `📌 ${m}.${d} 마감 임박`;
+    else                             label = `📅 ${y}.${m}.${d}`;
+    return { label, status };
+  }
+
+  function formatHeaderDate() {
+    const d = new Date();
+    const days = ['일','월','화','수','목','금','토'];
+    return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+  }
+
+  /* ── CRUD ── */
+  function addTodo() {
+    const input = document.getElementById('newTodo');
+    const due   = document.getElementById('newDue');
+    const text  = input.value.trim();
+    if (!text) { input.focus(); return; }
+    todos.unshift({ id: Date.now(), text, done: false, due: due.value || '' });
+    input.value = '';
+    due.value = '';
+    save();
+    render();
+    input.focus();
+  }
+
+  function toggleTodo(id) {
+    const t = todos.find(t => t.id === id);
+    if (t) { t.done = !t.done; save(); render(); }
+  }
+
+  function deleteTodo(id) {
+    todos = todos.filter(t => t.id !== id);
+    save();
+    render();
+  }
+
+  function clearCompleted() {
+    todos = todos.filter(t => !t.done);
+    save();
+    render();
+  }
+
+  function setFilter(f) {
+    filter = f;
+    document.querySelectorAll('.filter-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.filter === f)
+    );
+    render();
+  }
+
+  /* ── Render ── */
+  function render() {
+    document.getElementById('headerDate').textContent = formatHeaderDate();
+
+    const active    = todos.filter(t => !t.done).length;
+    const completed = todos.filter(t =>  t.done).length;
+    const total     = todos.length;
+    const pct       = total ? Math.round((completed / total) * 100) : 0;
+
+    document.getElementById('progressBar').style.width = pct + '%';
+
+    const countEl = document.getElementById('countLabel');
+    countEl.innerHTML = `남은 항목 <strong>${active}개</strong>`;
+
+    const clearBtn = document.getElementById('clearBtn');
+    clearBtn.disabled = completed === 0;
+
+    const visible = todos.filter(t => {
+      if (filter === 'active')    return !t.done;
+      if (filter === 'completed') return  t.done;
+      return true;
+    });
+
+    const list = document.getElementById('todoList');
+
+    if (visible.length === 0) {
+      const msgs = {
+        completed: ['✅', '완료된 항목이 없어요.'],
+        active:    ['🎉', '모든 할 일을 완료했어요!'],
+        all:       ['📝', '할 일을 추가해 보세요.'],
+      };
+      const [icon, msg] = msgs[filter];
+      list.innerHTML = `
+        <li class="empty">
+          <div class="empty-icon">${icon}</div>
+          <div class="empty-text">${msg}</div>
+        </li>`;
+      return;
+    }
+
+    list.innerHTML = visible.map(t => {
+      const dueInfo  = t.due ? formatDue(t.due) : null;
+      const status   = t.done ? '' : (dueInfo ? dueInfo.status : '');
+      const badgeClass = t.done ? 'done-date' : (dueInfo ? dueInfo.status : 'normal');
+
+      return `
+      <li class="todo-item${t.done ? ' done' : ''}${status ? ' ' + status : ''}">
+        <input type="checkbox" class="todo-check" ${t.done ? 'checked' : ''}
+          onchange="toggleTodo(${t.id})">
+        <div class="todo-body">
+          <div class="todo-text">${escHtml(t.text)}</div>
+          ${dueInfo ? `<span class="due-badge ${badgeClass}">${dueInfo.label}</span>` : ''}
+        </div>
+        <button class="btn-delete" onclick="deleteTodo(${t.id})" title="삭제">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </li>`;
+    }).join('');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+            .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  document.getElementById('newTodo').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTodo();
+  });
+
+  render();
+</script>
+</body>
+</html>
